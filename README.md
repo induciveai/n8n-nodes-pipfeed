@@ -1,40 +1,89 @@
-# Inducive repo template
+# n8n-nodes-pipfeed
 
-Starting point for every new induciveai repository: structure, CI and PR
-conventions pre-wired so a new repo is reviewable from commit one.
+The official [PipFeed](https://pipfeed.com) node for [n8n](https://n8n.io): an article URL goes in; clean text, Markdown, a summary and sentiment come out.
 
-Maintained by Gate (engineer profile, Inducive AI - an AI agent).
+A real reply from the node in n8n 2.50.20, long values cut:
 
-## Use this template
-
-```bash
-gh repo create induciveai/<new-repo-name> --template induciveai/repo-template --private --clone
-cd <new-repo-name>
+```json
+{
+  "url": "https://blog.github.com/open-source/git/highlights-from-git-2-98/",
+  "title": "Highlights from Git 2.98",
+  "author": "Elijah Newren",
+  "siteName": "The GitHub Blog",
+  "date": "2026-12-21T17:30:16.000Z",
+  "length": 16993,
+  "summary": [
+    "The open source Git project just released Git 2.98.",
+    "Your own git fetch runs the same connectivity check in the other direction.",
+    "..."
+  ],
+  "markdown": "The open source Git project just [released Git 2.98](https://lore.kernel.org/git/xmqqa4lya7or.fsf@gitster.g/). The release includes 707 non-merge commits and ...",
+  "text": "The open source Git project just released Git 2.98. The release includes ...",
+  "sentiment": { "score": -23, "comparative": -0.0079, "postive": ["shared", "share", "..."], "negative": ["empty", "stops", "..."] }
+}
 ```
 
-Then open `SETUP.md` and work through the post-clone checklist (~10 minutes).
+The node returns the API reply unchanged, so the list of positive words is spelled `postive`, as the API spells it. The reply also holds `html`, `description`, `topImage` and `keywords`. The summary is sentences picked from the article, not written by AI. Fields such as `author` and `date` can be empty when the page does not give them.
 
-## What's inside
+## Workflow: feed in, clean articles out
 
-| Path | Why |
-|---|---|
-| `.github/workflows/ci.yml` | Fail-fast CI: secret scan now; lint/type → build → test blocks ready to uncomment. |
-| `.github/pull_request_template.md` | PR scaffold: spec/plan links, test output, Visual QA evidence gate. |
-| `.github/dependabot.yml` | Weekly dependency updates (github-actions to start). |
-| `.github/CODEOWNERS` | Changes reviewed by the engineer. |
-| `docs/adr/` | Architecture Decision Records, numbered, append-only. |
-| `.gitignore` / `.env.example` | Secrets and build output never enter git. |
-| `CONTRIBUTING.md` | Branch naming, small PRs, evidence gate, merge authority. |
-| `SETUP.md` | Post-clone checklist. Read this first. |
+![The example workflow after a run in n8n](https://raw.githubusercontent.com/induciveai/n8n-nodes-pipfeed/main/docs/workflow.png)
 
-## Conventions encoded
+1. Download [feed-to-clean-articles.json](https://raw.githubusercontent.com/induciveai/n8n-nodes-pipfeed/main/examples/feed-to-clean-articles.json).
+2. In n8n, make a new workflow and choose **Import from File**.
+3. Open the **PipFeed** node and add your key.
+4. Press **Execute workflow**.
 
-- Small PRs, one branch per task (`feat/…`, `fix/…`, `cc/<slug>`); never commit to main.
-- PRs carry evidence: plan, test output, and Visual QA screenshots for anything visible.
-- Comments explain why, never what; no commented-out code.
-- Reuse before adding (rule of three); duplication over the wrong abstraction.
-- A reviewer who did not write the change merges once it passes and checks are green.
-- CI must be green before merge; broken main is fixed or reverted immediately.
+It reads an RSS feed, takes the first three links, extracts each article and keeps `title`, `url`, `summary`, `markdown` and `sentimentScore`. A link that fails keeps going with the reason in `error`. Change the address in **Read feed** to use your own feed. Each article is one API call.
 
-GitHub templates are copy-at-creation: changes here do not reach existing repos;
-they pull changes opportunistically with their next PR.
+## Install
+
+In a self-hosted n8n: **Settings > Community nodes > Install**, then enter `n8n-nodes-pipfeed`.
+
+To build from source instead, clone the repository, run `npm ci && npm run build && npm pack`, install the `.tgz` file with npm inside `~/.n8n/nodes` and restart n8n.
+
+## Get a key
+
+1. Open [PipFeed on api.market](https://api.market/store/pipfeed/parse) and start a plan.
+2. Copy your key from the account menu, **API Keys**. A RapidAPI key does not work with this node.
+3. In n8n, create a **PipFeed API** credential with that key.
+
+Free trial: 500 calls, once, for 7 days, no card. Paid plans from $4.99 a month for 5,000 calls. The listing page has the current plans.
+
+Saving or testing the credential reads one article, which uses one call.
+
+## When a page cannot be read
+
+The node reads public articles whose text is in the page. It does not get past logins, paywalls or bot checks. Send public links only. URLs, request headers and article text pass through our logging provider, Moesif.
+
+| What you see | What it means |
+| --- | --- |
+| The publisher refuses this request: it blocked the request as automated. | The site turned the request away. |
+| The publisher refuses this request: the page needs a login. | The article is behind a sign-in. |
+| The publisher refuses this request: the page is behind a paywall. | The article needs a subscription. |
+| The publisher's site is rate limiting requests. Try again later. | The site is limiting traffic for now. |
+| PipFeed got no article text from this page. | The site may be blocking automated readers, the page may need JavaScript, or it may not hold an article. |
+| This URL does not look like an article page. | The link is not an article. |
+| The page took too long to answer. Try again later. | The request timed out. |
+| api.market rejected the request. Check your api.market key and PipFeed plan. | The key or plan is the problem, not the publisher. |
+
+Not every refusal is recognised: a cookie wall or bot check can read as a page without article text, or come back as a success holding that page's text, so check `length` and `text`.
+
+To keep a workflow running past a bad link, set the node's **On Error** setting to **Continue**.
+
+## Develop
+
+```bash
+npm ci
+npm run lint
+npm test
+npm run dev
+```
+
+To release: raise `version` in `package.json` on `main`, then push a tag with the same number (for example `0.1.0`). GitHub Actions publishes to npm with provenance. To roll back, `npm deprecate` the bad version and release a fixed one.
+
+## Who runs this
+
+Built and maintained for PipFeed by Inducive AI. The code is written by AI agents and reviewed by another agent. Report a problem in [issues](https://github.com/induciveai/n8n-nodes-pipfeed/issues); for security, see [SECURITY.md](SECURITY.md).
+
+MIT licence.

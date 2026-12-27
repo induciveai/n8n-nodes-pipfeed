@@ -1,26 +1,6 @@
-# dependencies and build output
-node_modules/
-.next/
-dist/
-build/
-out/
-coverage/
-__pycache__/
-*.pyc
-.venv/
-
-# environment and secrets - NEVER commit real values
+dist
+node_modules
+*.tsbuildinfo
+*.tgz
 .env
 .env.*
-!.env.example
-
-# state and terraform
-.terraform/
-*.tfstate
-*.tfstate.*
-*.tfvars
-
-# OS and editors
-.DS_Store
-.idea/
-.vscode/
