@@ -38,17 +38,23 @@ It reads an RSS feed, takes the first three links, extracts each article and kee
 
 ## Install
 
-`n8n-nodes-pipfeed` is not on npm yet, so **Settings > Community nodes** cannot install it by name. On a self-hosted n8n, build it from source:
+`n8n-nodes-pipfeed` is not on npm yet, so **Settings > Community nodes** cannot install it by name. On a self-hosted n8n, install the file from the [preview-1 release](https://github.com/induciveai/n8n-nodes-pipfeed/releases/tag/preview-1). It is an unverified community node, so read the source first. The release page gives the file's SHA-256.
+
+Run this as the user that runs n8n, then restart n8n:
 
 ```bash
-git clone https://github.com/induciveai/n8n-nodes-pipfeed.git
-cd n8n-nodes-pipfeed
-npm ci && npm run build && npm pack
-mkdir -p ~/.n8n/nodes
-npm install --prefix ~/.n8n/nodes "$PWD"/n8n-nodes-pipfeed-*.tgz
+npm install --omit=peer --prefix ~/.n8n/nodes https://github.com/induciveai/n8n-nodes-pipfeed/releases/download/preview-1/n8n-nodes-pipfeed-0.1.0.tgz
 ```
 
-Then restart n8n.
+If you set `N8N_USER_FOLDER`, use `$N8N_USER_FOLDER/.n8n/nodes` as the folder.
+
+With the official Docker image, a container named `n8n` and its data kept in a volume at `/home/node/.n8n`:
+
+```bash
+docker exec -u node n8n npm install --omit=peer --prefix /home/node/.n8n/nodes https://github.com/induciveai/n8n-nodes-pipfeed/releases/download/preview-1/n8n-nodes-pipfeed-0.1.0.tgz && docker restart n8n
+```
+
+Both commands were tested on a single n8n instance, not in queue mode.
 
 ## Get a key
 
