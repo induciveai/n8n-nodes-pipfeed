@@ -14,11 +14,15 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
           registry-url: https://registry.npmjs.org
+      - name: Require a tag that matches package.json and is on main
+        run: bash scripts/check-release-tag.sh
       - run: npm ci
       - run: npm run lint
       - run: npm test
