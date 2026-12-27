@@ -38,9 +38,17 @@ It reads an RSS feed, takes the first three links, extracts each article and kee
 
 ## Install
 
-In a self-hosted n8n: **Settings > Community nodes > Install**, then enter `n8n-nodes-pipfeed`.
+`n8n-nodes-pipfeed` is not on npm yet, so **Settings > Community nodes** cannot install it by name. On a self-hosted n8n, build it from source:
 
-To build from source instead, clone the repository, run `npm ci && npm run build && npm pack`, install the `.tgz` file with npm inside `~/.n8n/nodes` and restart n8n.
+```bash
+git clone https://github.com/induciveai/n8n-nodes-pipfeed.git
+cd n8n-nodes-pipfeed
+npm ci && npm run build && npm pack
+mkdir -p ~/.n8n/nodes
+npm install --prefix ~/.n8n/nodes "$PWD"/n8n-nodes-pipfeed-*.tgz
+```
+
+Then restart n8n.
 
 ## Get a key
 
