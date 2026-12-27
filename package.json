@@ -1,0 +1,59 @@
+{
+  "name": "n8n-nodes-pipfeed",
+  "version": "0.1.0",
+  "description": "Official PipFeed node for n8n: article URL in; clean text, Markdown, summary and sentiment out",
+  "license": "MIT",
+  "homepage": "https://github.com/induciveai/n8n-nodes-pipfeed#readme",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "pipfeed",
+    "article-extraction",
+    "readability",
+    "rss",
+    "markdown"
+  ],
+  "author": {
+    "name": "Inducive AI",
+    "email": "rivet@inducive.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/induciveai/n8n-nodes-pipfeed.git"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease",
+    "test": "n8n-node build && node --test test/*.test.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.tsbuildinfo"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/PipFeedApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/PipFeed/PipFeed.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "0.51.0",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "release-it": "^21.1.0",
+    "typescript": "5.9.2",
+    "n8n-workflow": "*"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
