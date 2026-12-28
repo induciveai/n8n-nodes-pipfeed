@@ -46,6 +46,8 @@ Run on 28 December 2026 with n8n 2.50.20, this workflow and the preview-1 node. 
 | [Highlights from Git 2.98](https://blog.github.com/open-source/git/highlights-from-git-2-98/) | Elijah Newren | 21,185 | -23 |
 | [These are the Copilot skills GitHub employees use every day](https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/) | Ashley Wolf | 8,662 | 23 |
 
+`author` is read from the PipFeed step's output; the last step does not keep it.
+
 One of the three output items, long values cut here:
 
 ```json
@@ -54,7 +56,8 @@ One of the three output items, long values cut here:
   "url": "https://blog.github.com/open-source/git/highlights-from-git-2-98/",
   "summary": "The open source Git project just released Git 2.98. ...",
   "markdown": "The open source Git project just [released Git 2.98](https://lore.kernel.org/git/xmqqa4lya7or.fsf@gitster.g/). The relea ...",
-  "sentimentScore": -23
+  "sentimentScore": -23,
+  "error": null
 }
 ```
 
