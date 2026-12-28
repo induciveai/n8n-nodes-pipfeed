@@ -36,6 +36,33 @@ The node returns the API reply unchanged, so the list of positive words is spell
 
 It reads an RSS feed, takes the first three links, extracts each article and keeps `title`, `url`, `summary`, `markdown` and `sentimentScore`. A link that fails keeps going with the reason in `error`. Change the address in **Read feed** to use your own feed. Each article is one API call.
 
+### What one run returned
+
+Run on 28 December 2026 with n8n 2.50.20, this workflow and the preview-1 node. The input was `https://github.blog/feed/`; the workflow took its first three links. All three came back without an error:
+
+| Article that went in | `author` out | `markdown` characters out | `sentimentScore` |
+| --- | --- | --- | --- |
+| [What if your data analytics agent can learn in between requests?](https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/) | Tobias Tschuemperlin | 8,615 | 11 |
+| [Highlights from Git 2.98](https://blog.github.com/open-source/git/highlights-from-git-2-98/) | Elijah Newren | 21,185 | -23 |
+| [These are the Copilot skills GitHub employees use every day](https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/) | Ashley Wolf | 8,662 | 23 |
+
+`author` is read from the PipFeed step's output; the last step does not keep it.
+
+One of the three output items, long values cut here:
+
+```json
+{
+  "title": "Highlights from Git 2.98",
+  "url": "https://blog.github.com/open-source/git/highlights-from-git-2-98/",
+  "summary": "The open source Git project just released Git 2.98. ...",
+  "markdown": "The open source Git project just [released Git 2.98](https://lore.kernel.org/git/xmqqa4lya7or.fsf@gitster.g/). The relea ...",
+  "sentimentScore": -23,
+  "error": null
+}
+```
+
+Your run will show newer articles, because the feed changes.
+
 ## Install
 
 `n8n-nodes-pipfeed` is not on npm yet, so **Settings > Community nodes** cannot install it by name. On a self-hosted n8n, install the file from the [preview-1 release](https://github.com/induciveai/n8n-nodes-pipfeed/releases/tag/preview-1). It is an unverified community node, so read the source first. The release page gives the file's SHA-256.
